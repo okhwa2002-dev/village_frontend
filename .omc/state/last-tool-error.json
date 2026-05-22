@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"cd d:/workspace/ok2020/village/frontend && git status 2>&1; git remote -v 2>&1\",\"description\":\"Check git status and remotes\"}",
+  "error": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git\nfatal: not a git repository (or any of the parent directories): .git",
+  "timestamp": "2026-05-22T08:36:20.726Z",
+  "retry_count": 1
+}

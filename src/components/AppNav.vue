@@ -1,45 +1,52 @@
-<script setup lang="ts">
-import { RouterLink } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
-import { useCartStore } from "@/stores/cart";
-import logoImg from "@/assets/logo.png";
+<template lang="pug">
+nav.fixed.top-0.left-0.right-0.z-50.bg-white.border-b.border-gray-200.h-14
+  .max-w-6xl.mx-auto.px-4.h-full.flex.items-center.justify-between
+    router-link(to="/")
+      img.h-12.object-contain(:src="logoImg" alt="마을마켓")
 
-const auth = useAuthStore();
-const cart = useCartStore();
-</script>
+    .flex.items-center.gap-4
+      router-link.text-sm.text-gray-600(class="hover:text-green-700" to="/village") 마을소개
+      router-link.text-sm.text-gray-600(class="hover:text-green-700" to="/shop") 상품
+      router-link.text-sm.text-gray-600(class="hover:text-green-700" to="/farmers") 농민
 
-<template>
-  <nav class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-14">
-    <div class="max-w-6xl mx-auto px-4 h-full flex items-center justify-between">
-      <RouterLink to="/"><img :src="logoImg" alt="마을마켓" class="h-12 object-contain" /></RouterLink>
+    .flex.items-center.gap-3
+      router-link.relative.text-gray-600(class="hover:text-green-700" to="/cart")
+        span.i-lucide-shopping-cart.text-xl
+        span.absolute.bg-green-600.text-white.text-xs.rounded-full.w-4.h-4.flex.items-center.justify-center(
+          class="-top-1.5 -right-1.5"
+          v-if="cartStore.totalCount > 0"
+        ) {{ cartStore.totalCount }}
 
-      <div class="flex items-center gap-4">
-        <RouterLink to="/village" class="text-sm text-gray-600 hover:text-green-700">마을소개</RouterLink>
-        <RouterLink to="/shop" class="text-sm text-gray-600 hover:text-green-700">상품</RouterLink>
-        <RouterLink to="/farmers" class="text-sm text-gray-600 hover:text-green-700">농민</RouterLink>
-      </div>
+      template(v-if="authStore.isLoggedIn")
+        router-link.text-sm.text-gray-600(class="hover:text-green-700" to="/my/orders") 마이페이지
+        router-link.text-sm.text-gray-600(
+          class="hover:text-green-700"
+          v-if="authStore.user?.role === 'admin'"
+          to="/admin"
+        ) 관리자
+        button.text-sm.text-gray-400(class="hover:text-red-500" @click="authStore.logout()") 로그아웃
 
-      <div class="flex items-center gap-3">
-        <RouterLink to="/cart" class="relative text-gray-600 hover:text-green-700">
-          <span class="i-lucide-shopping-cart text-xl"></span>
-          <span v-if="cart.totalCount > 0"
-            class="absolute -top-1.5 -right-1.5 bg-green-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-            {{ cart.totalCount }}
-          </span>
-        </RouterLink>
-
-        <template v-if="auth.isLoggedIn">
-          <RouterLink to="/my/orders" class="text-sm text-gray-600 hover:text-green-700">마이페이지</RouterLink>
-          <RouterLink v-if="auth.user?.role === 'admin'" to="/admin"
-            class="text-sm text-gray-600 hover:text-green-700">관리자</RouterLink>
-          <button @click="auth.logout()" class="text-sm text-gray-400 hover:text-red-500">로그아웃</button>
-        </template>
-        <template v-else>
-          <RouterLink to="/auth/login" class="text-sm text-gray-600 hover:text-green-700">로그인</RouterLink>
-          <RouterLink to="/auth/register"
-            class="text-sm bg-green-700 text-white px-3 py-1.5 rounded-md hover:bg-green-800">회원가입</RouterLink>
-        </template>
-      </div>
-    </div>
-  </nav>
+      template(v-else)
+        router-link.text-sm.text-gray-600(class="hover:text-green-700" to="/auth/login") 로그인
+        router-link.text-sm.bg-green-700.text-white.px-3.rounded-md(
+          class="py-1.5 hover:bg-green-800"
+          to="/auth/register"
+        ) 회원가입
 </template>
+
+<script>
+import { mapStores } from 'pinia'
+import { useAuthStore } from '@/stores/auth'
+import { useCartStore } from '@/stores/cart'
+import logoImg from '@/assets/logo.png'
+
+export default {
+  name: 'AppNav',
+  data() {
+    return { logoImg }
+  },
+  computed: {
+    ...mapStores(useAuthStore, useCartStore),
+  },
+}
+</script>

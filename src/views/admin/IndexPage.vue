@@ -1,20 +1,24 @@
-<template>
-  <div>
-    <h1 class="text-2xl font-bold mb-8">대시보드</h1>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div v-for="card in cards" :key="card.label" class="bg-white rounded-xl p-5 shadow-sm">
-        <p class="text-sm text-gray-500 mb-1">{{ card.label }}</p>
-        <p class="text-2xl font-bold text-green-700">{{ card.value }}</p>
-      </div>
-    </div>
-  </div>
+<template lang="pug">
+div
+  h1.text-2xl.font-bold.mb-6 관리자 대시보드
+  .grid.grid-cols-2.gap-4(class="md:grid-cols-4")
+    .bg-white.rounded-lg.border.p-4.text-center(v-for="card in cards" :key="card.label")
+      p.text-3xl.font-bold.text-green-700 {{ card.value }}
+      p.text-sm.text-gray-500.mt-1 {{ card.label }}
 </template>
 
-<script setup lang="ts">
-const cards = [
-  { label: "전체 농민", value: "-" },
-  { label: "전체 상품", value: "-" },
-  { label: "오늘 주문", value: "-" },
-  { label: "대기 중 승인", value: "-" },
-];
+<script>
+export default {
+  name: 'AdminPage',
+  data() {
+    return {
+      cards: [
+        { label: '총 회원', value: '-' },
+        { label: '총 농민', value: '-' },
+        { label: '총 상품', value: '-' },
+        { label: '총 주문', value: '-' },
+      ],
+    }
+  },
+}
 </script>

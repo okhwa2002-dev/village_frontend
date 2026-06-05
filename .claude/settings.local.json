@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(ls d:/workspace/ok2020/village/ 2>&1)",
-      "Read(//d/workspace/ok2020/village/**)"
-    ]
-  }
-}

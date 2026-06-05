@@ -1,0 +1,43 @@
+// 메뉴/그룹에서 선택 가능한 아이콘 목록 (lucide).
+// uno.config.js safelist와 메뉴 관리 아이콘 선택기에서 공통 사용한다.
+// 여기에 없는 아이콘은 CSS에 포함되지 않으므로, 새 아이콘이 필요하면 이 목록에 추가한다.
+export const MENU_ICONS = [
+  { name: 'house', label: '홈' },
+  { name: 'store', label: '상점' },
+  { name: 'shopping-cart', label: '장바구니' },
+  { name: 'shopping-bag', label: '쇼핑백' },
+  { name: 'package', label: '상품/패키지' },
+  { name: 'box', label: '박스' },
+  { name: 'tag', label: '태그' },
+  { name: 'tags', label: '태그(다중)' },
+  { name: 'truck', label: '배송' },
+  { name: 'credit-card', label: '결제' },
+  { name: 'receipt', label: '영수증' },
+  { name: 'users', label: '회원(다중)' },
+  { name: 'user', label: '회원' },
+  { name: 'user-cog', label: '회원관리' },
+  { name: 'sprout', label: '새싹' },
+  { name: 'leaf', label: '잎' },
+  { name: 'wheat', label: '곡물' },
+  { name: 'carrot', label: '농산물' },
+  { name: 'settings', label: '설정' },
+  { name: 'sliders-horizontal', label: '조정' },
+  { name: 'list', label: '목록' },
+  { name: 'layout-grid', label: '그리드' },
+  { name: 'layout-dashboard', label: '대시보드' },
+  { name: 'file-text', label: '문서' },
+  { name: 'clipboard-list', label: '체크리스트' },
+  { name: 'folder', label: '폴더' },
+  { name: 'book-open', label: '책' },
+  { name: 'bell', label: '알림' },
+  { name: 'calendar', label: '달력' },
+  { name: 'bar-chart-3', label: '막대 차트' },
+  { name: 'pie-chart', label: '파이 차트' },
+  { name: 'map-pin', label: '위치' },
+  { name: 'megaphone', label: '공지' },
+  { name: 'image', label: '이미지' },
+  { name: 'star', label: '별' },
+  { name: 'heart', label: '하트' },
+]
+
+export const MENU_ICON_NAMES = MENU_ICONS.map((i) => i.name)

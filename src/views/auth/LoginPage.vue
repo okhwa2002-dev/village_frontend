@@ -23,23 +23,30 @@ div.max-w-md.mx-auto.px-4.py-16
 
 <script>
 import { mapStores } from 'pinia'
-import { useAuthStore } from '@/stores/auth'
+
 import { login } from '@/api/authApi'
+
+import { useAuthStore } from '@/stores/auth'
+import { toast } from '@/utils/toast'
 
 export default {
   name: 'LoginPage',
-  data() {
-    return { loginId: '', password: '', error: '' }
-  },
   computed: {
     ...mapStores(useAuthStore),
+  },
+  data() {
+    return { loginId: '', password: '', error: '' }
   },
   methods: {
     async handleLogin() {
       this.error = ''
+      if (!this.loginId.trim() || !this.password) {
+        toast('아이디 또는 비밀번호를 확인해주세요.')
+        return
+      }
       try {
-        const { user, accessToken } = await login(this.loginId, this.password)
-        this.authStore.setAuth(user, accessToken)
+        const { user, accessToken, refreshToken } = await login(this.loginId, this.password)
+        this.authStore.setToken(user, accessToken, refreshToken)
         const redirect = this.$route.query.redirect
         this.$router.push(redirect ?? '/')
       } catch (e) {

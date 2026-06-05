@@ -1,14 +1,11 @@
-<script setup lang="ts">
-import { RouterLink } from "vue-router";
-</script>
-
-<template>
-  <div class="max-w-3xl mx-auto px-4 py-10">
-    <h1 class="text-2xl font-bold mb-8">주문 내역</h1>
-
-    <div class="text-center py-20 text-gray-400">
-      <div class="i-lucide-receipt text-5xl mx-auto mb-4"></div>
-      <p>주문 내역이 없습니다</p>
-    </div>
-  </div>
+<template lang="pug">
+div.max-w-4xl.mx-auto.px-4.py-12
+  h1.text-3xl.font-bold.mb-8 주문 내역
+  p.text-gray-500 주문 목록이 표시됩니다.
 </template>
+
+<script>
+export default {
+  name: 'MyOrdersPage',
+}
+</script>

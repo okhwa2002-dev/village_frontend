@@ -1,135 +1,235 @@
-# Village Frontend — CLAUDE.md
+# 프로젝트 규칙
 
-## 프로젝트 개요
-시골 마을 농산물 마켓 프론트엔드.
-Vue 3 + TypeScript + Vite + Pinia + Vue Router + UnoCSS
+## 스택
+- Vue 3 Options API + Pug 템플릿 + JavaScript (TypeScript 미사용)
+- UnoCSS (유틸리티) + SCSS (컴포넌트)
+- Pinia (mapStores / mapState / mapActions)
+- axios (request/response 인터셉터)
 
-## 기술 스택
+## CSS 역할 분리
 
-| 항목 | 버전 |
+| 용도 | 방법 |
 |------|------|
-| Vue | ^3.5 |
-| TypeScript | ~6.0 |
-| Vite | ^8.0 |
-| Pinia | ^3.0 |
-| Vue Router | ^5.0 |
-| UnoCSS | ^66.6.8 |
+| 유틸리티 (간격·정렬) | UnoCSS 클래스 |
+| 디자인 토큰 (색상·radius) | CSS 변수 (`src/css/app.scss`) |
+| 재사용 컴포넌트 스타일 | `src/css/base-components.scss` |
+| 페이지 고유 스타일 | `<style scoped>` |
 
-## 아키텍처
+## 아이콘 패턴
 
-요청 흐름:
-```
-사용자 액션
-  → src/views/*.vue          (페이지 단위 뷰)
-  → src/stores/*.ts          (Pinia 상태 관리)
-  → src/api/*.ts             (백엔드 API 호출)
-  → Backend API (localhost:3000/api)
-```
+`i-lucide-{name}` 클래스를 바로 사용한다. import 불필요.
 
-레이아웃 분기:
-```
-App.vue
-  → route.meta.layout === 'admin'  → AdminLayout.vue
-  → 그 외                          → DefaultLayout.vue
+```pug
+span.i-lucide-shopping-cart.text-xl
+span.i-lucide-user.text-lg.text-gray-500
+button
+  span.i-lucide-plus.mr-1
+  | 추가
 ```
 
-## 디렉토리 구조
+아이콘 목록: https://lucide.dev/icons
+
+## 비동기 코드 작성 규칙
+
+**규칙 1 — await는 반드시 try/catch, loading/error 상태 함께 선언**
+
+```js
+data() {
+  return { items: [], loading: false, error: null }
+},
+async mounted() {
+  this.loading = true
+  try {
+    this.items = await fetchItems()
+  } catch (e) {
+    this.error = e.message
+  } finally {
+    this.loading = false
+  }
+},
+```
+
+**규칙 2 — 독립 요청은 Promise.all로 병렬 처리**
+
+```js
+async mounted() {
+  this.loading = true
+  try {
+    const [products, farmers] = await Promise.all([fetchProducts(), fetchFarmers()])
+    this.products = products
+    this.farmers = farmers
+  } catch (e) {
+    this.error = e.message
+  } finally {
+    this.loading = false
+  }
+},
+```
+
+**규칙 3 — .then()/.catch() 대신 async/await 일관 사용**
+
+```js
+// ❌
+fetchItems().then(data => { this.items = data }).catch(e => { this.error = e.message })
+
+// ✓
+try { this.items = await fetchItems() } catch (e) { this.error = e.message }
+```
+
+**규칙 4 — computed는 동기 전용, 비동기 금지**
+
+```js
+// ❌ computed에 async 불가
+computed: {
+  async filteredItems() { return await fetch(...) }
+}
+
+// ✓ mounted/methods에서 처리 후 data에 저장
+```
+
+## 인증 및 토큰 처리
+
+### 토큰 저장
+
+토큰은 단순 문자열로 취급한다. 디코딩·파싱 금지. JWT 관련 패키지 사용 금지.
+
+```js
+// 저장 (로그인 성공 시)
+authStore.setToken(user, accessToken, refreshToken)
+// → localStorage에 'accessToken', 'refreshToken' 키로 저장
+
+// 로그아웃 시
+authStore.logout()
+// → localStorage에서 두 토큰 모두 제거
+```
+
+### 토큰 만료 처리
+
+클라이언트에서 만료 시간을 직접 체크하지 않는다. 서버의 401 응답에 의존한다.
 
 ```
-src/
-  api/           # 백엔드 API 호출 함수 (도메인별)
-  assets/        # 전역 CSS
-  components/    # 공용 컴포넌트 (AppNav, AppFooter 등)
-  layouts/       # DefaultLayout, AdminLayout
-  router/        # Vue Router 설정
-  stores/        # Pinia 스토어 (auth, cart)
-  views/         # 페이지 뷰 (라우트 1:1 매핑)
+API 요청 → 서버 401 응답
+  ├─ /auth/login, /auth/register → 에러만 반환 (redirect 없음)
+  ├─ refreshToken 있음 → POST /auth/refresh
+  │     ├─ 성공 → 새 토큰 저장 + 원래 요청 자동 재시도
+  │     └─ 실패 → logout() + /auth/login 이동
+  └─ refreshToken 없음 → logout() + /auth/login 이동
 ```
 
-## 파일 생성 규칙
+### 로그인 응답 구조
 
-- 파일명은 PascalCase (Vue 컴포넌트/뷰), camelCase (TS 모듈)
-- 뷰: `ShopView.vue`, `AdminFarmersView.vue`
-- 컴포넌트: `AppNav.vue`, `ProductCard.vue`
-- 스토어: `auth.ts`, `cart.ts`
-- API: `authApi.ts`, `productApi.ts`
-
-## 라우트 구조
-
-| 경로 | 뷰 | 레이아웃 | 인증 |
-|------|----|----------|------|
-| `/` | HomeView | default | - |
-| `/village` | VillageView | default | - |
-| `/shop` | ShopView | default | - |
-| `/shop/:id` | ShopDetailView | default | - |
-| `/farmers` | FarmersView | default | - |
-| `/farmers/:id` | FarmerDetailView | default | - |
-| `/cart` | CartView | default | 필요 |
-| `/order` | OrderView | default | 필요 |
-| `/order/complete` | OrderCompleteView | default | 필요 |
-| `/auth/login` | LoginView | default | - |
-| `/auth/register` | RegisterView | default | - |
-| `/my/orders` | MyOrdersView | default | 필요 |
-| `/my/orders/:id` | MyOrderDetailView | default | 필요 |
-| `/my/profile` | MyProfileView | default | 필요 |
-| `/my/products` | MyProductsView | default | 필요 (farmer) |
-| `/admin` | AdminView | admin | 필요 (admin) |
-| `/admin/farmers` | AdminFarmersView | admin | 필요 (admin) |
-| `/admin/products` | AdminProductsView | admin | 필요 (admin) |
-| `/admin/orders` | AdminOrdersView | admin | 필요 (admin) |
-| `/admin/village` | AdminVillageView | admin | 필요 (admin) |
-
-라우트 meta:
-```ts
-meta: {
-  layout: 'default' | 'admin'
-  requiresAuth?: true
-  requiresRole?: 'farmer' | 'admin'
+```js
+// POST /auth/login 응답 (data 언래핑 후)
+{
+  accessToken: 'eyJ...',
+  refreshToken: 'a3f9...',
+  user: { id, loginId, name, role }
 }
 ```
 
-## 주요 규칙
+### 페이지 새로고침 시 인증 복원
 
-### 스타일 (UnoCSS)
-- 인라인 유틸리티 클래스만 사용. 별도 CSS 파일 금지 (전역 `main.css` 제외).
-- 색상 테마: green-700 (메인), gray-계열 (보조)
-- 반응형: `md:` 브레이크포인트 기준으로 모바일 우선 설계
-- 아이콘: `i-lucide-*` 클래스 사용 (presetIcons)
-- 폰트: Noto Sans KR (presetWebFonts)
+`main.js`에서 앱 마운트 전 `restoreUser()` 호출:
 
-### 상태 관리 (Pinia)
-- `stores/auth.ts`: 로그인 유저 정보, accessToken, isLoggedIn
-- `stores/cart.ts`: 장바구니 아이템, totalCount, totalPrice
-- 스토어에서 직접 API 호출 금지 — API는 `src/api/`에서 분리
-
-### 인증
-- JWT Access Token을 `localStorage`에 저장 (`accessToken` 키)
-- 라우터 가드에서 `auth.isLoggedIn`으로 접근 제어
-- API 호출 시 `Authorization: Bearer <token>` 헤더 첨부
-
-### API 연동
-- `src/api/` 디렉토리에 도메인별 파일 작성
-- 기본 URL: `http://localhost:3000/api`
-- 응답 형식: `{ success: boolean, data: T, message?: string }`
-- 401 응답 시 자동으로 로그아웃 처리
-
-### 컴포넌트 작성
-- `<script setup lang="ts">` 사용
-- Props는 `defineProps<{}>()` 타입 명시
-- Emit은 `defineEmits<{}>()` 타입 명시
-
-## 실행 환경
-- 명령어는 **Bash** 도구를 사용 (PowerShell 사용 금지).
-
-## 실행
-
-```bash
-pnpm dev        # 개발 서버 (http://localhost:5173)
-pnpm build      # 프로덕션 빌드 (type-check 포함)
-pnpm preview    # 빌드 결과 미리보기
+```js
+// accessToken 있으면 GET /auth/me → user 복원
+// 실패(401) 시 → 인터셉터가 refresh 시도 → 실패 시 logout
+auth.restoreUser().finally(() => app.mount('#app'))
 ```
 
-## 백엔드 연동
-- 백엔드 API: `http://localhost:3000/api`
-- API 문서: `http://localhost:3000/docs`
-- 개발 시 백엔드와 프론트 동시 실행 필요
+## API 메서드 네이밍 규칙
+
+HTTP method를 접두어로 사용한다.
+
+| HTTP method | 접두어 | 용도 | 예시 |
+|-------------|--------|------|------|
+| GET | `fetch` | 목록/상세 조회 | `fetchList()`, `fetchGroups()`, `fetchDetail(id)` |
+| POST | `post` | 생성 | `postGroup(data)`, `postCode(data)` |
+| PUT | `put` | 수정 | `putGroup(id, data)`, `putCode(id, data)` |
+| DELETE | `delete` | 삭제 | `deleteGroup(id)`, `deleteCode(id)` |
+
+- 리스트 그리드가 1개인 페이지: `fetchList()`
+- 리스트 그리드가 2개 이상인 페이지: 대상명 사용 (`fetchGroups()`, `fetchCodes()`)
+- `save`, `create`, `update` 등 모호한 동사는 사용하지 않는다.
+
+## 컴포넌트 구조
+
+```vue
+<template lang="pug">
+div.container
+  h1 제목
+</template>
+
+<script>
+import { mapStores } from 'pinia'
+import { useAuthStore } from '@/stores/auth'
+
+export default {
+  name: 'ComponentName',
+  data() {
+    return { loading: false, error: null }
+  },
+  computed: {
+    ...mapStores(useAuthStore),
+  },
+  async mounted() {
+    this.loading = true
+    try {
+      // 데이터 로딩
+    } catch (e) {
+      this.error = e.message
+    } finally {
+      this.loading = false
+    }
+  },
+  methods: {},
+}
+</script>
+
+<style lang="scss" scoped>
+</style>
+```
+
+## Pug 클래스 주의사항
+
+콜론이 포함된 클래스(`hover:`, `md:`, `focus:`)는 Pug 점 표기법 대신 `class=""` 속성으로 작성한다.
+
+```pug
+// ❌ 파싱 오류
+a.hover:text-green-700
+
+// ✓ 올바른 방법
+a(class="hover:text-green-700")
+a.text-gray-600(class="hover:text-green-700")
+```
+
+## 코드 포맷 규칙
+
+이 프로젝트는 Prettier + ESLint를 사용한다. 코드 작성 시 아래 규칙을 반드시 따를 것.
+
+### Prettier (`.prettierrc`)
+
+- 세미콜론 없음 (`semi: false`)
+- 작은따옴표 사용 (`singleQuote: true`)
+- trailing comma 사용 (`trailingComma: "all"`)
+- 줄 너비 120자 (`printWidth: 120`)
+- 들여쓰기 2칸 (`tabWidth: 2`)
+- 화살표 함수 괄호 항상 사용 (`arrowParens: "always"`)
+
+### ESLint (`eslint.config.js`)
+
+- **import 순서**: `vue` → `pinia` → 외부 모듈 → `@/api/` → `@/` → 상대경로. 그룹 사이에 빈 줄 삽입.
+- **Vue 컴포넌트 속성 순서**: `name` → `mixins` → `components` → `directives` → `props` → `computed` → `watch` → `emits` → `LIFECYCLE_HOOKS` → `data` → `methods`
+
+```bash
+pnpm lint        # ESLint 검사
+pnpm lint:fix    # ESLint 자동 수정
+pnpm format      # Prettier 포맷
+```
+
+## 명령어
+
+```bash
+pnpm dev      # 개발 서버
+pnpm build    # 프로덕션 빌드
+```

@@ -1,52 +1,87 @@
-<template>
-  <div class="max-w-4xl mx-auto px-4 py-12">
-    <h1 class="text-3xl font-bold mb-2">마을 소개</h1>
-    <p class="text-gray-500 mb-10">우리 마을을 소개합니다</p>
+<template lang="pug">
+div.max-w-3xl.mx-auto.px-4.py-12
+  h1.text-3xl.font-bold.mb-8 마을소개
 
-    <div class="rounded-xl overflow-hidden bg-gray-100 h-64 mb-10 flex items-center justify-center text-gray-400">
-      마을 사진
-    </div>
+  div.text-center.py-12.text-gray-400(v-if="loading") 불러오는 중...
+  div.alert-error(v-else-if="error") {{ error }}
 
-    <section class="mb-10">
-      <h2 class="text-xl font-bold mb-4">마을 이야기</h2>
-      <p class="text-gray-600 leading-relaxed">
-        아름다운 자연 속에 자리한 우리 마을은 오랜 역사와 전통을 간직한 농촌 마을입니다.
-        맑은 공기와 깨끗한 물, 비옥한 토지에서 다양한 농산물을 재배하고 있습니다.
-      </p>
-    </section>
+  template(v-else)
+    section.mb-12(v-for="content in sections" :key="content.id")
+      h2.text-xl.font-bold.mb-4 {{ content.title }}
+      .flex.flex-col.gap-3.mb-4(v-if="images(content).length")
+        img.rounded-xl.w-full.object-cover(
+          v-for="file in images(content)"
+          :key="file.id"
+          :src="fileUrl(file.fileUrl)"
+          :alt="file.originalName || content.title"
+        )
+      p.text-gray-700.leading-relaxed.whitespace-pre-line(v-if="content.body") {{ content.body }}
 
-    <section class="mb-10">
-      <h2 class="text-xl font-bold mb-4">마을 특산물</h2>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div v-for="item in ['쌀', '배추', '사과', '고추']" :key="item"
-          class="bg-green-50 rounded-lg p-4 text-center text-sm font-medium text-green-700">
-          {{ item }}
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2 class="text-xl font-bold mb-4">찾아오시는 길</h2>
-      <div class="rounded-xl overflow-hidden mb-3" style="height: 350px;">
-        <iframe
+    section(v-if="location")
+      h2.text-xl.font-bold.mb-4 {{ location.title || '찾아오시는 길' }}
+      .rounded-xl.overflow-hidden.mb-3(style="height: 350px")
+        iframe(
           :src="mapUrl"
           width="100%"
           height="100%"
-          style="border: 0;"
+          style="border: 0"
           allowfullscreen
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
-        />
-      </div>
-      <p class="flex items-center gap-2 text-gray-600 text-sm">
-        <span class="i-lucide-map-pin text-green-700" />
-        {{ VILLAGE_ADDRESS }}
-      </p>
-    </section>
-  </div>
+        )
+      p.flex.items-center.gap-2.text-gray-600.text-sm
+        span.i-lucide-map-pin.text-green-700
+        | {{ location.body }}
+
+    div.text-center.py-12.text-gray-400(v-if="sections.length === 0 && !location") 콘텐츠가 없습니다
 </template>
 
-<script setup lang="ts">
-const VILLAGE_ADDRESS = '강원도 평창군 대화면'
-const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(VILLAGE_ADDRESS)}&output=embed`
+<script>
+import { fileUrl } from '@/api/fileApi'
+import { fetchContents } from '@/api/villageApi'
+
+export default {
+  name: 'VillagePage',
+  computed: {
+    sections() {
+      return this.contents
+        .slice()
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .filter((c) => c.section?.toUpperCase() !== 'LOCATION')
+    },
+    location() {
+      return this.contents.find((c) => c.section?.toUpperCase() === 'LOCATION') ?? null
+    },
+    mapUrl() {
+      if (!this.location?.body) return ''
+      return `https://maps.google.com/maps?q=${encodeURIComponent(this.location.body)}&output=embed`
+    },
+  },
+  async mounted() {
+    this.loading = true
+    try {
+      this.contents = await fetchContents()
+    } catch (e) {
+      this.error = e.message
+    } finally {
+      this.loading = false
+    }
+  },
+  data() {
+    return {
+      contents: [],
+      loading: false,
+      error: null,
+    }
+  },
+  methods: {
+    fileUrl,
+    images(content) {
+      return (content.files ?? [])
+        .filter((f) => (f.mimeType || '').startsWith('image/'))
+        .slice()
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+    },
+  },
+}
 </script>

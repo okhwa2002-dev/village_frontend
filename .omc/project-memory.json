@@ -1,0 +1,178 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1780639403834,
+  "projectRoot": "d:\\workspace\\ok2020\\village\\frontend",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": "^20.19.0 || >=22.12.0",
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "JavaScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "jsconfig.json"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "vue",
+        "version": "3.5.32",
+        "category": "frontend"
+      },
+      {
+        "name": "vite",
+        "version": "8.0.8",
+        "category": "build"
+      }
+    ],
+    "packageManager": "pnpm",
+    "runtime": "Node.js 20.19.0||22.12.0"
+  },
+  "build": {
+    "buildCommand": "pnpm build",
+    "testCommand": null,
+    "lintCommand": "pnpm lint",
+    "devCommand": "pnpm dev",
+    "scripts": {
+      "dev": "vite",
+      "build": "vite build",
+      "preview": "vite preview",
+      "lint": "eslint src/",
+      "lint:fix": "eslint src/ --fix",
+      "format": "prettier --write src/"
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": "type-based"
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "public",
+      "src"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "dist": {
+      "path": "dist",
+      "purpose": "Distribution/build output",
+      "fileCount": 2,
+      "lastAccessed": 1780639403740,
+      "keyFiles": [
+        "favicon.ico",
+        "index.html"
+      ]
+    },
+    "public": {
+      "path": "public",
+      "purpose": "Public files",
+      "fileCount": 1,
+      "lastAccessed": 1780639403761,
+      "keyFiles": [
+        "favicon.ico"
+      ]
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 2,
+      "lastAccessed": 1780639403761,
+      "keyFiles": [
+        "App.vue",
+        "main.js"
+      ]
+    },
+    "dist\\assets": {
+      "path": "dist\\assets",
+      "purpose": "Static assets",
+      "fileCount": 33,
+      "lastAccessed": 1780639403763,
+      "keyFiles": [
+        "commonCodeApi-BpaS9FRZ.js",
+        "DetailPage-C7qr8Ogf.js",
+        "DetailPage-D0nTwhSq.js"
+      ]
+    },
+    "src\\api": {
+      "path": "src\\api",
+      "purpose": "API routes",
+      "fileCount": 9,
+      "lastAccessed": 1780639403764,
+      "keyFiles": [
+        "authApi.js",
+        "client.js",
+        "commonCodeApi.js"
+      ]
+    },
+    "src\\assets": {
+      "path": "src\\assets",
+      "purpose": "Static assets",
+      "fileCount": 1,
+      "lastAccessed": 1780639403765,
+      "keyFiles": [
+        "logo.png"
+      ]
+    },
+    "src\\components": {
+      "path": "src\\components",
+      "purpose": "UI components",
+      "fileCount": 6,
+      "lastAccessed": 1780639403765,
+      "keyFiles": [
+        "AppFooter.vue",
+        "AppMenuOverlay.vue",
+        "AppNav.vue"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "src\\views\\admin\\village\\IndexPage.vue",
+      "accessCount": 7,
+      "lastAccessed": 1780640858458,
+      "type": "file"
+    },
+    {
+      "path": "src\\views\\village\\IndexPage.vue",
+      "accessCount": 6,
+      "lastAccessed": 1780646641254,
+      "type": "file"
+    },
+    {
+      "path": "src\\api\\villageApi.js",
+      "accessCount": 1,
+      "lastAccessed": 1780640201742,
+      "type": "file"
+    },
+    {
+      "path": "src\\api\\fileApi.js",
+      "accessCount": 1,
+      "lastAccessed": 1780640771213,
+      "type": "file"
+    },
+    {
+      "path": "src\\components\\FileUpload.vue",
+      "accessCount": 1,
+      "lastAccessed": 1780640796167,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

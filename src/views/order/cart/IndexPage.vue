@@ -20,6 +20,7 @@ div.max-w-4xl.mx-auto.px-4.py-12
 
 <script>
 import { mapStores } from 'pinia'
+
 import { useCartStore } from '@/stores/cart'
 
 export default {

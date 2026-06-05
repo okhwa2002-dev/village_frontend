@@ -1,14 +1,17 @@
-<script setup lang="ts">
-import AppNav from "@/components/AppNav.vue";
-import AppFooter from "@/components/AppFooter.vue";
-</script>
-
-<template>
-  <div class="min-h-screen flex flex-col font-sans">
-    <AppNav />
-    <main class="flex-1 pt-14">
-      <slot />
-    </main>
-    <AppFooter />
-  </div>
+<template lang="pug">
+div
+  AppNav
+  main.pt-14.min-h-screen
+    slot
+  AppFooter
 </template>
+
+<script>
+import AppFooter from '@/components/AppFooter.vue'
+import AppNav from '@/components/AppNav.vue'
+
+export default {
+  name: 'DefaultLayout',
+  components: { AppNav, AppFooter },
+}
+</script>

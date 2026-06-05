@@ -1,5 +1,5 @@
 <template lang="pug">
-div
+div.max-w-6xl.mx-auto.px-4.py-12
   h1.text-2xl.font-bold.mb-6 관리자 대시보드
   .grid.grid-cols-2.gap-4(class="md:grid-cols-4")
     .bg-white.rounded-lg.border.p-4.text-center(v-for="card in cards" :key="card.label")

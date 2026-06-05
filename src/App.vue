@@ -1,18 +1,19 @@
-<script setup lang="ts">
-import { computed } from "vue";
-import { useRoute } from "vue-router";
-import DefaultLayout from "@/layouts/DefaultLayout.vue";
-import AdminLayout from "@/layouts/AdminLayout.vue";
-
-const route = useRoute();
-const layout = computed(() => route.meta.layout ?? "default");
-</script>
-
-<template>
-  <AdminLayout v-if="layout === 'admin'">
-    <RouterView />
-  </AdminLayout>
-  <DefaultLayout v-else>
-    <RouterView />
-  </DefaultLayout>
+<template lang="pug">
+component(:is="layout")
+  router-view
 </template>
+
+<script>
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import DefaultLayout from '@/layouts/DefaultLayout.vue'
+
+export default {
+  name: 'App',
+  components: { DefaultLayout, AdminLayout },
+  computed: {
+    layout() {
+      return this.$route.meta.layout === 'admin' ? AdminLayout : DefaultLayout
+    },
+  },
+}
+</script>

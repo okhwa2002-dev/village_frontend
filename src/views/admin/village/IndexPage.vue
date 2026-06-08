@@ -13,8 +13,7 @@ div.max-w-6xl.mx-auto.px-4.py-12
     ref="grid"
     :data="contents"
     :columns="contentColumns"
-    :actions="contentActions"
-    @action="handleAction"
+    @row-click="openForm"
   )
 
   div.fixed.inset-0.z-50.flex.items-center.justify-center(v-if="formVisible")
@@ -44,15 +43,24 @@ div.max-w-6xl.mx-auto.px-4.py-12
             option(value="Y") 게시
             option(value="N") 미게시
         div.form-error(v-if="formError") {{ formError }}
-      .flex.justify-end.gap-3.mt-6
-        app-button(type="cancel" :disabled="saving" @click="closeForm")
-        app-button(
-          type="save"
-          :label="editing ? '수정' : '추가'"
-          :loading="saving"
-          loading-text="저장 중..."
-          @click="handleSubmit"
-        )
+      .flex.justify-between.items-center.mt-6
+        div
+          app-button(
+            v-if="editing"
+            type="delete"
+            :loading="deleting"
+            loading-text="삭제 중..."
+            @click="handleDelete"
+          )
+        .flex.gap-3
+          app-button(type="cancel" :disabled="saving" @click="closeForm")
+          app-button(
+            type="save"
+            :label="editing ? '수정' : '추가'"
+            :loading="saving"
+            loading-text="저장 중..."
+            @click="handleSubmit"
+          )
 </template>
 
 <script>
@@ -118,12 +126,6 @@ export default {
         },
       ]
     },
-    contentActions() {
-      return [
-        { label: '수정', event: 'edit', type: 'edit' },
-        { label: '삭제', event: 'delete', type: 'delete' },
-      ]
-    },
   },
   async mounted() {
     this.loading = true
@@ -148,6 +150,7 @@ export default {
       form: { section: '', title: '', body: '', sortOrder: 0, publishedYn: 'Y', fileGroupId: null },
       formError: null,
       saving: false,
+      deleting: false,
     }
   },
   methods: {
@@ -164,10 +167,6 @@ export default {
         )
       }
       this.contents = result
-    },
-    handleAction({ event, row }) {
-      if (event === 'edit') this.openForm(row)
-      if (event === 'delete') this.handleDelete(row)
     },
     openForm(content) {
       this.formError = null
@@ -233,14 +232,18 @@ export default {
         this.saving = false
       }
     },
-    async handleDelete(row) {
+    async handleDelete() {
       if (!window.confirm('콘텐츠를 삭제하시겠습니까?')) return
+      this.deleting = true
       try {
-        await deleteContent(row.id)
-        this.allContents = this.allContents.filter((c) => c.id !== row.id)
+        await deleteContent(this.editing.id)
+        this.allContents = this.allContents.filter((c) => c.id !== this.editing.id)
         this.onFilterChange(this.filterValues)
+        this.closeForm()
       } catch (e) {
         alert(e.message)
+      } finally {
+        this.deleting = false
       }
     },
   },

@@ -39,8 +39,7 @@ div.max-w-6xl.mx-auto.px-4.py-12
           v-else
           :data="codes"
           :columns="codeColumns"
-          :actions="codeActions"
-          @action="handleCodeAction"
+          @row-click="openCodeForm"
         )
 
       div.flex.items-center.justify-center.h-64.text-gray-400(v-else)
@@ -102,15 +101,24 @@ div.max-w-6xl.mx-auto.px-4.py-12
           label.form-label 부가값
           input.form-input(v-model="codeForm.extraValue" placeholder="선택 입력")
         div.form-error(v-if="codeFormError") {{ codeFormError }}
-      .flex.justify-end.gap-3.mt-6
-        app-button(type="cancel" :disabled="saving" @click="closeCodeForm")
-        app-button(
-          type="save"
-          :label="editingCode ? '수정' : '추가'"
-          :loading="saving"
-          loading-text="저장 중..."
-          @click="handleCodeSubmit"
-        )
+      .flex.justify-between.items-center.mt-6
+        div
+          app-button(
+            v-if="editingCode"
+            type="delete"
+            :loading="deleting"
+            loading-text="삭제 중..."
+            @click="handleDeleteCode"
+          )
+        .flex.gap-3
+          app-button(type="cancel" :disabled="saving" @click="closeCodeForm")
+          app-button(
+            type="save"
+            :label="editingCode ? '수정' : '추가'"
+            :loading="saving"
+            loading-text="저장 중..."
+            @click="handleCodeSubmit"
+          )
 </template>
 
 <script>
@@ -158,6 +166,7 @@ export default {
       codeForm: { code: '', name: '', extraValue: '', sortOrder: 0, useYn: 'Y' },
       codeFormError: null,
       saving: false,
+      deleting: false,
       codeColumns: [
         { title: '코드', field: 'code', width: 150, formatter: (cell) => `<span style="font-family:monospace;font-size:0.8125rem">${cell.getValue()}</span>` },
         { title: '코드명', field: 'name' },
@@ -167,10 +176,6 @@ export default {
           formatter: (cell) => cell.getValue() === 'Y'
             ? '<span class="badge badge-green">사용</span>'
             : '<span class="badge badge-gray">미사용</span>' },
-      ],
-      codeActions: [
-        { label: '수정', event: 'edit', type: 'edit' },
-        { label: '삭제', event: 'delete', type: 'delete' },
       ],
     }
   },
@@ -251,10 +256,6 @@ export default {
         alert(e.message)
       }
     },
-    handleCodeAction({ event, row }) {
-      if (event === 'edit') this.openCodeForm(row)
-      if (event === 'delete') this.handleDeleteCode(row.id)
-    },
     openCodeForm(code) {
       this.codeFormError = null
       if (code) {
@@ -307,13 +308,17 @@ export default {
         this.saving = false
       }
     },
-    async handleDeleteCode(id) {
+    async handleDeleteCode() {
       if (!window.confirm('코드를 삭제하시겠습니까?')) return
+      this.deleting = true
       try {
-        await deleteCode(id)
-        this.codes = this.codes.filter((c) => c.id !== id)
+        await deleteCode(this.editingCode.id)
+        this.codes = this.codes.filter((c) => c.id !== this.editingCode.id)
+        this.closeCodeForm()
       } catch (e) {
         alert(e.message)
+      } finally {
+        this.deleting = false
       }
     },
   },

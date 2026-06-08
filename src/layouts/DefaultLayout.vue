@@ -1,7 +1,7 @@
 <template lang="pug">
-div
+div.min-h-screen.flex.flex-col
   AppNav
-  main.pt-14.min-h-screen
+  main.flex-1.pt-14
     slot
   AppFooter
 </template>

@@ -151,8 +151,20 @@
     },
     {
       "path": "src\\views\\admin\\settings\\codes\\IndexPage.vue",
-      "accessCount": 8,
-      "lastAccessed": 1780879624527,
+      "accessCount": 18,
+      "lastAccessed": 1780905186258,
+      "type": "file"
+    },
+    {
+      "path": "src\\views\\admin\\village\\IndexPage.vue",
+      "accessCount": 11,
+      "lastAccessed": 1780904898825,
+      "type": "file"
+    },
+    {
+      "path": "src\\views\\my\\products\\IndexPage.vue",
+      "accessCount": 10,
+      "lastAccessed": 1780905287782,
       "type": "file"
     },
     {
@@ -168,21 +180,9 @@
       "type": "directory"
     },
     {
-      "path": "src\\views\\admin\\village\\IndexPage.vue",
-      "accessCount": 4,
-      "lastAccessed": 1780879014610,
-      "type": "file"
-    },
-    {
       "path": "src\\components\\AppButton.vue",
       "accessCount": 4,
       "lastAccessed": 1780879370728,
-      "type": "file"
-    },
-    {
-      "path": "src\\views\\my\\products\\IndexPage.vue",
-      "accessCount": 4,
-      "lastAccessed": 1780879474525,
       "type": "file"
     },
     {
@@ -219,6 +219,12 @@
       "path": "src\\api\\request.js",
       "accessCount": 2,
       "lastAccessed": 1780896431463,
+      "type": "file"
+    },
+    {
+      "path": "src\\layouts\\DefaultLayout.vue",
+      "accessCount": 2,
+      "lastAccessed": 1780905657601,
       "type": "file"
     },
     {

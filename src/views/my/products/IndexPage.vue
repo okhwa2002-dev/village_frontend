@@ -23,18 +23,19 @@ div.max-w-4xl.mx-auto.px-4.py-12
             th.px-4.py-3.font-medium.text-gray-600.text-right 가격
             th.px-4.py-3.font-medium.text-gray-600.text-right 재고
             th.px-4.py-3.font-medium.text-gray-600.text-center 상태
-            th.px-4.py-3
         tbody
-          tr.border-t(v-for="product in products" :key="product.id")
+          tr.border-t.cursor-pointer(
+            class="hover:bg-gray-50"
+            v-for="product in products"
+            :key="product.id"
+            @click="openForm(product)"
+          )
             td.px-4.py-3.font-medium {{ product.name }}
             td.px-4.py-3.text-gray-500 {{ product.category }}
             td.px-4.py-3.text-right {{ product.price.toLocaleString() }}원
             td.px-4.py-3.text-right {{ product.stock }}개
             td.px-4.py-3.text-center
               span.badge(:class="statusBadgeClass(product.status)") {{ statusLabel(product.status) }}
-            td.px-4.py-3.text-right.whitespace-nowrap
-              button.text-sm.text-blue-600(class="hover:text-blue-800 mr-3" @click="openForm(product)") 수정
-              button.text-sm.text-red-500(class="hover:text-red-700" @click="handleDelete(product.id)") 삭제
 
   div.fixed.inset-0.z-50.flex.items-center.justify-center(v-if="formVisible")
     div.absolute.inset-0.bg-black.bg-opacity-40(@click="closeForm")
@@ -66,15 +67,24 @@ div.max-w-4xl.mx-auto.px-4.py-12
           label.form-label 상품 설명
           textarea.form-input(v-model="form.description" rows="3" placeholder="상품에 대한 설명을 입력하세요")
         div.form-error(v-if="formError") {{ formError }}
-      .flex.justify-end.gap-3.mt-6
-        app-button(type="cancel" :disabled="saving" @click="closeForm")
-        app-button(
-          type="save"
-          :label="editing ? '수정' : '등록'"
-          :loading="saving"
-          loading-text="저장 중..."
-          @click="handleSubmit"
-        )
+      .flex.justify-between.items-center.mt-6
+        div
+          app-button(
+            v-if="editing"
+            type="delete"
+            :loading="deleting"
+            loading-text="삭제 중..."
+            @click="handleDelete"
+          )
+        .flex.gap-3
+          app-button(type="cancel" :disabled="saving" @click="closeForm")
+          app-button(
+            type="save"
+            :label="editing ? '수정' : '등록'"
+            :loading="saving"
+            loading-text="저장 중..."
+            @click="handleSubmit"
+          )
 </template>
 
 <script>
@@ -105,6 +115,7 @@ export default {
       form: { name: '', category: '', price: 0, stock: 0, description: '', status: 'ACTIVE' },
       formError: null,
       saving: false,
+      deleting: false,
       categories: ['채소', '과일', '곡류', '버섯', '나물', '된장/간장', '육류', '수산물', '가공식품', '기타'],
     }
   },
@@ -163,13 +174,17 @@ export default {
         this.saving = false
       }
     },
-    async handleDelete(id) {
+    async handleDelete() {
       if (!window.confirm('이 상품을 삭제하시겠습니까?')) return
+      this.deleting = true
       try {
-        await deleteProduct(id)
-        this.products = this.products.filter((p) => p.id !== id)
+        await deleteProduct(this.editing.id)
+        this.products = this.products.filter((p) => p.id !== this.editing.id)
+        this.closeForm()
       } catch (e) {
         alert(e.message)
+      } finally {
+        this.deleting = false
       }
     },
   },

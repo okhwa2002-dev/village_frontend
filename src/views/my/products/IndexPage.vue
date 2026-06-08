@@ -2,9 +2,7 @@
 div.max-w-4xl.mx-auto.px-4.py-12
   .flex.items-center.justify-between.mb-6
     h1.page-title 내 상품 관리
-    button.btn.btn-primary(@click="openForm(null)")
-      span.i-lucide-plus.mr-1
-      | 상품 등록
+    app-button(type="add" label="상품 등록" @click="openForm(null)")
 
   div.text-center.py-12.text-gray-400(v-if="loading")
     span 로딩 중...
@@ -69,15 +67,24 @@ div.max-w-4xl.mx-auto.px-4.py-12
           textarea.form-input(v-model="form.description" rows="3" placeholder="상품에 대한 설명을 입력하세요")
         div.form-error(v-if="formError") {{ formError }}
       .flex.justify-end.gap-3.mt-6
-        button.btn.btn-ghost(@click="closeForm" :disabled="saving") 취소
-        button.btn.btn-primary(@click="handleSubmit" :disabled="saving") {{ saving ? '저장 중...' : editing ? '수정' : '등록' }}
+        app-button(type="cancel" :disabled="saving" @click="closeForm")
+        app-button(
+          type="save"
+          :label="editing ? '수정' : '등록'"
+          :loading="saving"
+          loading-text="저장 중..."
+          @click="handleSubmit"
+        )
 </template>
 
 <script>
 import { deleteProduct, fetchMyProducts, postProduct, putProduct } from '@/api/productApi'
 
+import AppButton from '@/components/AppButton.vue'
+
 export default {
   name: 'MyProductsPage',
+  components: { AppButton },
   async mounted() {
     this.loading = true
     try {

@@ -7,6 +7,13 @@ export function fetchAdminFarmers(page = 1, limit = 20, filters = {}) {
   return client.get('/admin/farmers', { params })
 }
 
+export function exportFarmersExcel(filters = {}) {
+  const params = {}
+  if (filters.searchText) params.keyword = filters.searchText
+  if (filters.status?.length) params.status = filters.status.join(',')
+  return client.get('/admin/farmers/export', { params, responseType: 'blob' })
+}
+
 export function approveFarmer(id) {
   return client.patch(`/admin/farmers/${id}/approve`)
 }

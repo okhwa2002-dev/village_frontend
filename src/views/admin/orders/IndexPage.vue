@@ -23,14 +23,20 @@ div.max-w-6xl.mx-auto.px-4.py-12
           option(value="DELIVERED") 배송완료
           option(value="CANCELLED") 취소
       .flex.justify-end.gap-3.mt-6
-        button.btn.btn-ghost(@click="closeChangeModal" :disabled="changeModal.saving") 취소
-        button.btn.btn-primary(@click="submitStatusChange" :disabled="changeModal.saving")
-          | {{ changeModal.saving ? '변경 중...' : '변경' }}
+        app-button(type="cancel" :disabled="changeModal.saving" @click="closeChangeModal")
+        app-button(
+          type="save"
+          label="변경"
+          :loading="changeModal.saving"
+          loading-text="변경 중..."
+          @click="submitStatusChange"
+        )
 </template>
 
 <script>
 import { fetchAdminOrders, updateOrderStatus } from '@/api/orderApi'
 
+import AppButton from '@/components/AppButton.vue'
 import TableFilter from '@/components/TableFilter.vue'
 import TableGrid from '@/components/TableGrid.vue'
 
@@ -44,7 +50,7 @@ const STATUS_MAP = {
 
 export default {
   name: 'AdminOrdersPage',
-  components: { TableFilter, TableGrid },
+  components: { AppButton, TableFilter, TableGrid },
   computed: {
     orderSearch() {
       return [

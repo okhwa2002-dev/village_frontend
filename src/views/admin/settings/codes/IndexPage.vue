@@ -8,9 +8,7 @@ div.max-w-6xl.mx-auto.px-4.py-12
     div.w-72.flex-shrink-0
       .flex.items-center.justify-between.mb-3
         h2.section-title 코드 그룹
-        button.btn.btn-primary(@click="openGroupForm(null)")
-          span.i-lucide-plus.mr-1
-          | 추가
+        app-button(type="add" @click="openGroupForm(null)")
       div.card.p-0.overflow-hidden
         div.text-gray-400.text-sm.text-center.py-8(v-if="loading") 로딩 중...
         div.text-gray-400.text-sm.text-center.py-8(v-else-if="groups.length === 0") 그룹이 없습니다
@@ -35,9 +33,7 @@ div.max-w-6xl.mx-auto.px-4.py-12
           div
             h2.section-title {{ selectedGroup.name }}
             p.text-xs.text-gray-400.font-mono(class="mt-0.5") {{ selectedGroup.code }}
-          button.btn.btn-primary(@click="openCodeForm(null)")
-            span.i-lucide-plus.mr-1
-            | 코드 추가
+          app-button(type="add" label="코드 추가" @click="openCodeForm(null)")
         div.text-center.py-8.text-gray-400(v-if="codesLoading") 로딩 중...
         table-grid(
           v-else
@@ -73,8 +69,14 @@ div.max-w-6xl.mx-auto.px-4.py-12
             option(value="N") 미사용
         div.form-error(v-if="groupFormError") {{ groupFormError }}
       .flex.justify-end.gap-3.mt-6
-        button.btn.btn-ghost(@click="closeGroupForm" :disabled="saving") 취소
-        button.btn.btn-primary(@click="handleGroupSubmit" :disabled="saving") {{ saving ? '저장 중...' : editingGroup ? '수정' : '추가' }}
+        app-button(type="cancel" :disabled="saving" @click="closeGroupForm")
+        app-button(
+          type="save"
+          :label="editingGroup ? '수정' : '추가'"
+          :loading="saving"
+          loading-text="저장 중..."
+          @click="handleGroupSubmit"
+        )
 
   div.fixed.inset-0.z-50.flex.items-center.justify-center(v-if="codeFormVisible")
     div.absolute.inset-0.bg-black.bg-opacity-40(@click="closeCodeForm")
@@ -101,8 +103,14 @@ div.max-w-6xl.mx-auto.px-4.py-12
           input.form-input(v-model="codeForm.extraValue" placeholder="선택 입력")
         div.form-error(v-if="codeFormError") {{ codeFormError }}
       .flex.justify-end.gap-3.mt-6
-        button.btn.btn-ghost(@click="closeCodeForm" :disabled="saving") 취소
-        button.btn.btn-primary(@click="handleCodeSubmit" :disabled="saving") {{ saving ? '저장 중...' : editingCode ? '수정' : '추가' }}
+        app-button(type="cancel" :disabled="saving" @click="closeCodeForm")
+        app-button(
+          type="save"
+          :label="editingCode ? '수정' : '추가'"
+          :loading="saving"
+          loading-text="저장 중..."
+          @click="handleCodeSubmit"
+        )
 </template>
 
 <script>
@@ -117,11 +125,12 @@ import {
   putGroup,
 } from '@/api/commonCodeApi'
 
+import AppButton from '@/components/AppButton.vue'
 import TableGrid from '@/components/TableGrid.vue'
 
 export default {
   name: 'AdminSettingsCodesPage',
-  components: { TableGrid },
+  components: { AppButton, TableGrid },
   async mounted() {
     this.loading = true
     try {

@@ -1,21 +1,14 @@
 <template lang="pug">
 div.max-w-6xl.mx-auto.px-4.py-12
-  h1.page-title 농민 관리
+  h1.page-title {{ pageTitle }}
 
   div.alert-error.mb-6(v-if="error") {{ error }}
 
   .flex.items-center.justify-between.mb-2
     table-filter(:search="farmerSearch" :filters="farmerFilters" @change="onFilterChange")
     div.flex.gap-2.flex-shrink-0
-      button.btn.btn-ghost(
-        :disabled="!selectedFarmer"
-        @click="openEditModal"
-      )
-        span.i-lucide-pencil.mr-1
-        | 수정
-      button.btn.btn-ghost(@click="handleDownload")
-        span.i-lucide-download.mr-1
-        | 다운로드
+      app-button(type="edit" :disabled="!selectedFarmer" @click="openEditModal")
+      app-button(type="download" label="다운로드" @click="exportExcel")
 
   table-grid(
     ref="grid"
@@ -46,29 +39,33 @@ div.max-w-6xl.mx-auto.px-4.py-12
             ) {{ statusLabel(editModal.farmer.status) }}
       .flex.justify-between.mt-6
         div.flex.gap-2
-          button.btn.btn-ghost.text-green-600(
+          app-button(
             v-if="editModal.farmer && editModal.farmer.status !== 'APPROVED'"
+            type="approve"
+            :disabled="editModal.saving"
             @click="modalAction('approve')"
-            :disabled="editModal.saving"
-          ) 승인
-          button.btn.btn-ghost.text-red-500(
+          )
+          app-button(
             v-if="editModal.farmer && editModal.farmer.status !== 'REJECTED'"
-            @click="modalAction('reject')"
+            type="reject"
             :disabled="editModal.saving"
-          ) 거절
-        button.btn.btn-ghost(@click="closeEditModal") 닫기
+            @click="modalAction('reject')"
+          )
+        app-button(type="close" @click="closeEditModal")
 </template>
 
 <script>
 import { fetchCodesByGroupCode } from '@/api/commonCodeApi'
-import { approveFarmer, fetchAdminFarmers, rejectFarmer } from '@/api/farmerApi'
+import { approveFarmer, exportFarmersExcel, fetchAdminFarmers, rejectFarmer } from '@/api/farmerApi'
 
+import AppButton from '@/components/AppButton.vue'
 import TableFilter from '@/components/TableFilter.vue'
 import TableGrid from '@/components/TableGrid.vue'
+import { downloadBlob, filenameFromResponse } from '@/utils/download'
 
 export default {
   name: 'AdminFarmersPage',
-  components: { TableFilter, TableGrid },
+  components: { AppButton, TableFilter, TableGrid },
   computed: {
     farmerSearch() {
       return [
@@ -152,6 +149,7 @@ export default {
   },
   data() {
     return {
+      pageTitle: '농민 관리',
       statusCodes: [],
       error: null,
       filterValues: {},
@@ -177,8 +175,14 @@ export default {
     closeEditModal() {
       this.editModal.visible = false
     },
-    handleDownload() {
-      this.$refs.grid.download('farmers.csv')
+    async exportExcel() {
+      try {
+        const res = await exportFarmersExcel(this.filterValues)
+        const filename = filenameFromResponse(res, `${this.pageTitle}.xlsx`)
+        downloadBlob(res.data, filename)
+      } catch (e) {
+        alert(e.message)
+      }
     },
     onFilterChange(values) {
       this.filterValues = values

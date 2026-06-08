@@ -7,9 +7,7 @@ div.max-w-6xl.mx-auto.px-4.py-12
   .flex.items-center.justify-between.mb-2
     table-filter(:search="contentSearch" :filters="contentFilters" @change="onFilterChange")
     div.flex.gap-2.flex-shrink-0
-      button.btn.btn-primary(@click="openForm(null)")
-        span.i-lucide-plus.mr-1
-        | 추가
+      app-button(type="add" @click="openForm(null)")
 
   table-grid(
     ref="grid"
@@ -47,21 +45,27 @@ div.max-w-6xl.mx-auto.px-4.py-12
             option(value="N") 미게시
         div.form-error(v-if="formError") {{ formError }}
       .flex.justify-end.gap-3.mt-6
-        button.btn.btn-ghost(@click="closeForm" :disabled="saving") 취소
-        button.btn.btn-primary(@click="handleSubmit" :disabled="saving")
-          | {{ saving ? '저장 중...' : editing ? '수정' : '추가' }}
+        app-button(type="cancel" :disabled="saving" @click="closeForm")
+        app-button(
+          type="save"
+          :label="editing ? '수정' : '추가'"
+          :loading="saving"
+          loading-text="저장 중..."
+          @click="handleSubmit"
+        )
 </template>
 
 <script>
 import { deleteContent, fetchAdminContents, postContent, putContent } from '@/api/villageApi'
 
+import AppButton from '@/components/AppButton.vue'
 import FileUpload from '@/components/FileUpload.vue'
 import TableFilter from '@/components/TableFilter.vue'
 import TableGrid from '@/components/TableGrid.vue'
 
 export default {
   name: 'AdminVillagePage',
-  components: { FileUpload, TableFilter, TableGrid },
+  components: { AppButton, FileUpload, TableFilter, TableGrid },
   computed: {
     contentSearch() {
       return [

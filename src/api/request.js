@@ -10,7 +10,11 @@ client.interceptors.request.use((config) => {
 })
 
 client.interceptors.response.use(
-  (response) => response.data.data,
+  (response) => {
+    // 파일 다운로드(blob)는 헤더(파일명 등)가 필요하므로 응답 객체 전체를 반환한다.
+    if (response.config?.responseType === 'blob') return response
+    return response.data.data
+  },
   async (error) => {
     const url = error.config?.url ?? ''
     const message = error.response?.data?.message ?? error.message ?? '요청에 실패했습니다.'

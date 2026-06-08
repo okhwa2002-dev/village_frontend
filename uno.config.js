@@ -1,5 +1,6 @@
 import { defineConfig, presetUno, presetIcons, presetWebFonts } from 'unocss'
 
+import { BUTTON_ICON_NAMES } from './src/constants/buttonPresets.js'
 import { MENU_ICON_NAMES } from './src/constants/menuIcons.js'
 
 // Pug 점 표기법(div.class1.class2)에서 클래스 추출
@@ -19,7 +20,7 @@ const extractorPug = {
 export default defineConfig({
   extractors: [extractorPug],
   // 동적 아이콘 클래스(:class="'i-lucide-' + name") 지원을 위해 큐레이션 목록만 safelist 등록
-  safelist: MENU_ICON_NAMES.map((n) => `i-lucide-${n}`),
+  safelist: [...MENU_ICON_NAMES, ...BUTTON_ICON_NAMES].map((n) => `i-lucide-${n}`),
   content: {
     pipeline: {
       include: [/\.(vue|pug|js|html)($|\?)/],

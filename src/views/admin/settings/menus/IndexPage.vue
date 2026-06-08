@@ -8,9 +8,7 @@ div.max-w-6xl.mx-auto.px-4.py-12
     div.w-64.flex-shrink-0
       .flex.items-center.justify-between.mb-3
         h2.section-title 메뉴 목록
-        button.btn.btn-primary(@click="startAdd(null)")
-          span.i-lucide-plus.mr-1
-          | 추가
+        app-button(type="add" @click="startAdd(null)")
       div.card.p-0.overflow-hidden
         div.text-gray-400.text-sm.text-center.py-8(v-if="loading") 로딩 중...
         div.text-gray-400.text-sm.text-center.py-8(v-else-if="tree.length === 0") 메뉴가 없습니다
@@ -39,11 +37,8 @@ div.max-w-6xl.mx-auto.px-4.py-12
             p.text-xs.text-gray-400(class="mt-0.5" v-else-if="mode === 'edit' && selectedMenu.parentId")
               | 상위 메뉴: {{ getParentName(selectedMenu.parentId) }}
           div.flex.gap-2(v-if="mode === 'edit'")
-            button.btn.btn-ghost(@click="startAdd(selectedMenu.id)")
-              span.i-lucide-plus.mr-1
-              | 하위 추가
-            button.btn.btn-ghost.text-red-500(class="hover:bg-red-50" @click="handleDelete" :disabled="deleting")
-              | {{ deleting ? '삭제 중...' : '삭제' }}
+            app-button(type="add" variant="ghost" label="하위 추가" @click="startAdd(selectedMenu.id)")
+            app-button(type="delete" :loading="deleting" loading-text="삭제 중..." @click="handleDelete")
 
         div.card.p-6
           div.space-y-4
@@ -66,19 +61,26 @@ div.max-w-6xl.mx-auto.px-4.py-12
                 option(value="N") 미사용
             div.form-error(v-if="formError") {{ formError }}
           .flex.justify-end.gap-3.mt-6
-            button.btn.btn-ghost(v-if="mode === 'add'" @click="cancelAdd" :disabled="saving") 취소
-            button.btn.btn-primary(@click="handleSubmit" :disabled="saving")
-              | {{ saving ? '저장 중...' : mode === 'add' ? '추가' : '저장' }}
+            app-button(v-if="mode === 'add'" type="cancel" :disabled="saving" @click="cancelAdd")
+            app-button(
+              type="save"
+              :label="mode === 'add' ? '추가' : '저장'"
+              :loading="saving"
+              loading-text="저장 중..."
+              @click="handleSubmit"
+            )
 </template>
 
 <script>
 import { deleteMenu, fetchMenus, postMenu, putMenu } from '@/api/menuApi'
 
+import AppButton from '@/components/AppButton.vue'
+
 import MenuTreeNode from './MenuTreeNode.vue'
 
 export default {
   name: 'AdminSettingsMenusPage',
-  components: { MenuTreeNode },
+  components: { AppButton, MenuTreeNode },
   computed: {
     tree() {
       return this.buildTree(this.menus, null)

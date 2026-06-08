@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastScanned": 1780639403834,
+  "lastScanned": 1780877350930,
   "projectRoot": "d:\\workspace\\ok2020\\village\\frontend",
   "techStack": {
     "languages": [
@@ -74,7 +74,7 @@
       "path": "dist",
       "purpose": "Distribution/build output",
       "fileCount": 2,
-      "lastAccessed": 1780639403740,
+      "lastAccessed": 1780877350792,
       "keyFiles": [
         "favicon.ico",
         "index.html"
@@ -84,7 +84,7 @@
       "path": "public",
       "purpose": "Public files",
       "fileCount": 1,
-      "lastAccessed": 1780639403761,
+      "lastAccessed": 1780877350793,
       "keyFiles": [
         "favicon.ico"
       ]
@@ -93,7 +93,7 @@
       "path": "src",
       "purpose": "Source code",
       "fileCount": 2,
-      "lastAccessed": 1780639403761,
+      "lastAccessed": 1780877350818,
       "keyFiles": [
         "App.vue",
         "main.js"
@@ -103,7 +103,7 @@
       "path": "dist\\assets",
       "purpose": "Static assets",
       "fileCount": 33,
-      "lastAccessed": 1780639403763,
+      "lastAccessed": 1780877350819,
       "keyFiles": [
         "commonCodeApi-BpaS9FRZ.js",
         "DetailPage-C7qr8Ogf.js",
@@ -113,8 +113,8 @@
     "src\\api": {
       "path": "src\\api",
       "purpose": "API routes",
-      "fileCount": 9,
-      "lastAccessed": 1780639403764,
+      "fileCount": 10,
+      "lastAccessed": 1780877350822,
       "keyFiles": [
         "authApi.js",
         "client.js",
@@ -125,7 +125,7 @@
       "path": "src\\assets",
       "purpose": "Static assets",
       "fileCount": 1,
-      "lastAccessed": 1780639403765,
+      "lastAccessed": 1780877350822,
       "keyFiles": [
         "logo.png"
       ]
@@ -133,8 +133,8 @@
     "src\\components": {
       "path": "src\\components",
       "purpose": "UI components",
-      "fileCount": 6,
-      "lastAccessed": 1780639403765,
+      "fileCount": 7,
+      "lastAccessed": 1780877350823,
       "keyFiles": [
         "AppFooter.vue",
         "AppMenuOverlay.vue",
@@ -144,33 +144,93 @@
   },
   "hotPaths": [
     {
+      "path": "src\\views\\admin\\farmers\\IndexPage.vue",
+      "accessCount": 19,
+      "lastAccessed": 1780897283462,
+      "type": "file"
+    },
+    {
+      "path": "src\\views\\admin\\settings\\codes\\IndexPage.vue",
+      "accessCount": 8,
+      "lastAccessed": 1780879624527,
+      "type": "file"
+    },
+    {
+      "path": "src\\views\\admin\\settings\\menus\\IndexPage.vue",
+      "accessCount": 5,
+      "lastAccessed": 1780879702024,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 5,
+      "lastAccessed": 1780903356131,
+      "type": "directory"
+    },
+    {
       "path": "src\\views\\admin\\village\\IndexPage.vue",
-      "accessCount": 7,
-      "lastAccessed": 1780640858458,
+      "accessCount": 4,
+      "lastAccessed": 1780879014610,
       "type": "file"
     },
     {
-      "path": "src\\views\\village\\IndexPage.vue",
-      "accessCount": 6,
-      "lastAccessed": 1780646641254,
+      "path": "src\\components\\AppButton.vue",
+      "accessCount": 4,
+      "lastAccessed": 1780879370728,
       "type": "file"
     },
     {
-      "path": "src\\api\\villageApi.js",
+      "path": "src\\views\\my\\products\\IndexPage.vue",
+      "accessCount": 4,
+      "lastAccessed": 1780879474525,
+      "type": "file"
+    },
+    {
+      "path": "uno.config.js",
+      "accessCount": 3,
+      "lastAccessed": 1780878951579,
+      "type": "file"
+    },
+    {
+      "path": "src\\views\\admin\\orders\\IndexPage.vue",
+      "accessCount": 3,
+      "lastAccessed": 1780879510333,
+      "type": "file"
+    },
+    {
+      "path": "src\\api\\farmerApi.js",
+      "accessCount": 3,
+      "lastAccessed": 1780896942594,
+      "type": "file"
+    },
+    {
+      "path": "src\\css\\base-components.scss",
+      "accessCount": 2,
+      "lastAccessed": 1780878762615,
+      "type": "directory"
+    },
+    {
+      "path": "src\\constants\\buttonPresets.js",
+      "accessCount": 2,
+      "lastAccessed": 1780879347606,
+      "type": "file"
+    },
+    {
+      "path": "src\\api\\request.js",
+      "accessCount": 2,
+      "lastAccessed": 1780896431463,
+      "type": "file"
+    },
+    {
+      "path": "src",
       "accessCount": 1,
-      "lastAccessed": 1780640201742,
-      "type": "file"
+      "lastAccessed": 1780879124215,
+      "type": "directory"
     },
     {
-      "path": "src\\api\\fileApi.js",
+      "path": "src\\utils\\download.js",
       "accessCount": 1,
-      "lastAccessed": 1780640771213,
-      "type": "file"
-    },
-    {
-      "path": "src\\components\\FileUpload.vue",
-      "accessCount": 1,
-      "lastAccessed": 1780640796167,
+      "lastAccessed": 1780896390995,
       "type": "file"
     }
   ],
